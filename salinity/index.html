@@ -243,7 +243,7 @@ h1{font:400 clamp(2.5rem,3.28vw,3.4rem)/1.03 'Fraunces',Georgia,serif;letter-spa
 #geo text.port{font-size:19px;font-weight:700;letter-spacing:-.025em;stroke:#fafcf8;stroke-width:4px;fill:#122e3d}
 #geo text.sub{font-size:14px;fill:#1c3b48;stroke-width:3.5px;stroke:#f3f7ed}
 #geo .spot{stroke:#fff;stroke-width:1.1px}
-#geo .nspot{transition:r .23s ease}
+#geo .nspot,.vspot{transition:r .23s ease}
 #geo .portmark{stroke-width:2.3px;stroke:#173644;fill:#fff}
 #geo .line{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #tools{position:absolute;right:22px;top:23px;display:grid;justify-items:center;gap:16px}
@@ -314,7 +314,7 @@ main{display:flex;flex-direction:column;overflow:visible;height:auto;min-height:
 <section id="key" aria-label="Map legend">
 <div class="route n"><span class="swatch"></span><b>Nanaimo</b><span>Duke Point</span></div>
 <div class="route"><span class="swatch"></span><b>Victoria</b><span>Swartz Bay</span><span class="baseline">Baseline</span></div>
-<p class="clarify">Larger blue dots show a bigger salinity difference from the Victoria route.</p>
+<p class="clarify">Larger dots show saltier water, on both routes.</p>
 </section>
 <section id="profile" aria-label="Median salinity along the two routes">
 <div class="profileTitle"><h2>Salinity along the route</h2><small title="Practical salinity units">PSU</small></div>
@@ -356,7 +356,7 @@ main{display:flex;flex-direction:column;overflow:visible;height:auto;min-height:
 <p>The calculation reverses inbound tracks and smooths the recorded grid positions before measuring distance along each sailing. Each dot summarizes a 2.5% stretch centred at the indicated percentage. The first and last 1.25% are outside the plotted intervals. Trips with large gaps, missing endpoints or a different Nanaimo terminal are excluded.</p>
 <h3>What the values mean</h3>
 <p>The two readings are monthly medians, in practical salinity units (PSU). For each interval we take a median per sailing, then a median per route per local day. We compare the two routes using only dates when both have readings in that interval. The difference is Nanaimo minus Victoria. A negative value means the Nanaimo route was fresher. Readings and differences are rounded separately.</p>
-<p>The area of each blue dot increases with the absolute difference from Victoria, with a minimum size for readability. Black dots have a constant size. The plot shows the two salinities directly.</p>
+<p>The area of each dot, blue and black, increases with its median salinity on one shared scale, from the smallest size at 10 PSU or fresher to the largest at 30 PSU. The highest reading in the data, just under 30 PSU, gets close to the largest dot. The plot shows the two salinities directly.</p>
 <h3>Coverage</h3>
 <p id="coverage"></p><p>We screened for recorded instrument issues. Observations are grouped into 0.01° cells, and the timing of sailings, tides and weather can affect the comparison. The month slider combines years. This is a seasonal summary for exploration only.</p>
 <h3>Sources</h3>
@@ -398,7 +398,7 @@ function setMonth(m){
  [...byId('ticks').children].forEach((b,i)=>i===M?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
  if(points){
   for(let i=0;i<39;i++){
-   let e=byId('n'+i);const r=radius(i,0);e.setAttribute('r',r);e.style.r=r+'px';
+   for(let u=0;u<2;u++){const e=byId((u?'v':'n')+i);if(!e)continue;const r=radius(i,u);e.setAttribute('r',r);e.style.r=r+'px'}
   }
   drawPlot();inspect(active,hoverRoute,source);
  }
@@ -407,11 +407,15 @@ const kx=73.18,ky=111.22;
 function project(p){
  return [W/2+offx+(p[0]+123.506)*scale*kx,H/2+offy+(48.954-p[1])*scale*ky]
 }
+// Dot area grows with salinity on one fixed scale for both routes and all months:
+// SMIN PSU or fresher gets the smallest dot, SMAX PSU the largest. Sized from the
+// tighter Victoria spacing so neighbouring dots on either route barely touch.
+const SMIN=10,SMAX=30;
 function radius(i,r){
- const spacing=scale*(r?45.75:65.87)/40;
- if(r)return clamp(.293*spacing,compact?2.2:2.8,4.7);
- const hi=clamp(spacing*.49,3.75,14.5),lo=clamp(spacing*.145,1.8,3.5);
- return Math.sqrt(lo*lo+Math.abs(gap(i))/11.3*(hi*hi-lo*lo));
+ const spacing=scale*45.75/40;
+ const hi=clamp(spacing*.5,compact?3:3.5,12),lo=clamp(spacing*.15,compact?1.4:1.8,3);
+ const s=station(i)[r],t=Number.isFinite(s)?clamp((s-SMIN)/(SMAX-SMIN),0,1):0;
+ return Math.sqrt(lo*lo+t*(hi*hi-lo*lo));
 }
 function path(xy){return 'M'+xy.map(c=>c.map(p=>p.toFixed(2)).join(',')).join('L')}
 function room(){
