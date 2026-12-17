@@ -13,6 +13,7 @@ img/                    Portrait, book cover, section photos, social share image
 img/gallery/NN.jpg      Full-size gallery photos (1800px long edge)
 img/gallery/NN-thumb.jpg  Carousel images for smaller screens (720px long edge)
 img/gallery/NN-mini.jpg   Thumbnail strip (240x160)
+knots/                  Knotwork, knots in 3D (built output only: from JonesSteven/knotwork with tools/launch/publish-stevej.sh; do not edit here)
 CNAME                   (added by GitHub when the custom domain is set)
 404.html                Not-found page (root-absolute paths; bump its ?v= with index.html)
 robots.txt, sitemap.xml For search engines; update sitemap lastmod after big content changes
